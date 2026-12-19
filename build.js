@@ -62,6 +62,8 @@ for (const [a, b] of [
   ['The selected files are not a valid C3 installation<br><br>Deleting files...', 'Ces fichiers ne sont pas une installation de Caesar III valide<br><br>Suppression...'],
 ]) h = h.split(a).join(b);
 
+swap(':void Module.showFirstScreen();Module.handleFSError(e)', ':void(Module.showFirstScreen(),navigator.standalone&&Module.startGame());Module.handleFSError(e)');
+
 // French import buttons, inserted before the compiled engine starts.
 const extra = `<script>
 (function(){
@@ -116,7 +118,7 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   icons: [192, 512].map(s => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })),
 }, null, 1));
 
-fs.writeFileSync(path.join(out, 'sw.js'), `const C="julius-ipad-4";
+fs.writeFileSync(path.join(out, 'sw.js'), `const C="julius-ipad-5";
 const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png",
 "https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.4/FileSaver.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.5.0/jszip.min.js"];
