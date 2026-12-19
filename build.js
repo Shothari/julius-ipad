@@ -83,7 +83,6 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 // Home screen icon chosen by the user: kept in localStorage on the device, never uploaded.
 (function(){
 var box=document.getElementById("iconBox"),input=document.getElementById("loadicon"),note=document.getElementById("iconNote");
-if(navigator.standalone||matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches)return;
 function apply(url){
 var l=document.createElement("link");l.rel="apple-touch-icon";l.href=url;
 document.querySelector("link[rel=apple-touch-icon]").replaceWith(l);
@@ -92,6 +91,7 @@ var img=new Image();img.src=url;img.width=img.height=44;img.style.verticalAlign=
 note.textContent=" Faites maintenant Partager puis « Sur l'écran d'accueil »";note.prepend(img);
 }
 box.style.display="block";
+if(navigator.standalone)note.textContent="Pour changer l'icône, ouvrez le lien dans Safari";
 var saved=localStorage.getItem("icon");if(saved)apply(saved);
 document.getElementById("pickIcon").addEventListener("click",function(e){e.stopPropagation();input.click()});
 input.addEventListener("change",function(){
@@ -116,14 +116,15 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   icons: [192, 512].map(s => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })),
 }, null, 1));
 
-fs.writeFileSync(path.join(out, 'sw.js'), `const C="julius-ipad-3";
+fs.writeFileSync(path.join(out, 'sw.js'), `const C="julius-ipad-4";
 const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png",
 "https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.4/FileSaver.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.5.0/jszip.min.js"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
-e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
+const cached=()=>caches.match(e.request,{ignoreSearch:true});
+e.respondWith(e.request.mode==="navigate"?fetch(e.request,{cache:"no-cache"}).then(r=>r.ok?r:cached().then(c=>c||r)).catch(cached):cached().then(r=>r||fetch(e.request)))});
 `);
 fs.copyFileSync(path.join(root, 'dl', 'LICENSE.txt'), path.join(out, 'LICENSE.txt'));
 fs.copyFileSync(__filename, path.join(out, 'build.js'));
