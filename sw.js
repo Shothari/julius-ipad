@@ -1,4 +1,4 @@
-const C="julius-ipad-2";
+const C="julius-ipad-3";
 const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png",
 "https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.4/FileSaver.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.5.0/jszip.min.js"];

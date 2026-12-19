@@ -49,6 +49,9 @@ swap('value=YES', 'value=Oui'); swap('value=No>', 'value=Non>');
 swap('<div class=version>v1.8.0</div>',
   '<div id=importButtons><input type=button id=pickZip value="Importer le zip du jeu"><input type=button id=pickDir value="Importer le dossier du jeu"></div>' +
   '<div class=version>Julius 1.8.0 (AGPL-3.0) - <a href=https://github.com/bvschaik/julius/tree/v1.8.0>code source</a></div>');
+swap('<div class=version>', '<div id=iconBox><input type=button id=pickIcon value="Choisir mon icône"><div id=iconNote></div></div><div class=version>');
+swap('</style>', 'input#loadicon{display:none}#iconBox{display:none;position:relative;z-index:3;text-align:center;font-size:11pt}</style>');
+swap('<canvas id=canvas', '<input type=file id=loadicon accept="image/*"><canvas id=canvas');
 swap('<canvas id=canvas', '<input type=file id=loadzip accept=.zip,application/zip><div id=rotate>Tournez l\'iPad à l\'horizontale</div><canvas id=canvas');
 
 for (const [a, b] of [
@@ -77,6 +80,30 @@ zip.addEventListener("change",function(){if(zip.files.length){removeEventListene
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 })();
+// Home screen icon chosen by the user: kept in localStorage on the device, never uploaded.
+(function(){
+var box=document.getElementById("iconBox"),input=document.getElementById("loadicon"),note=document.getElementById("iconNote");
+if(navigator.standalone||matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches)return;
+function apply(url){
+var l=document.createElement("link");l.rel="apple-touch-icon";l.href=url;
+document.querySelector("link[rel=apple-touch-icon]").replaceWith(l);
+var m=document.querySelector("link[rel=manifest]");if(m)m.remove();
+var img=new Image();img.src=url;img.width=img.height=44;img.style.verticalAlign="middle";
+note.textContent=" Faites maintenant Partager puis « Sur l'écran d'accueil »";note.prepend(img);
+}
+box.style.display="block";
+var saved=localStorage.getItem("icon");if(saved)apply(saved);
+document.getElementById("pickIcon").addEventListener("click",function(e){e.stopPropagation();input.click()});
+input.addEventListener("change",function(){
+var file=input.files[0];if(!file)return;
+var img=new Image();
+img.onload=function(){var c=document.createElement("canvas");c.width=c.height=180;var x=c.getContext("2d"),side=Math.min(img.width,img.height);
+x.imageSmoothingEnabled=side>=90;x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,180,180);
+var url=c.toDataURL("image/png");localStorage.setItem("icon",url);apply(url);URL.revokeObjectURL(img.src)};
+img.onerror=function(){note.textContent="Cette image ne peut pas être lue"};
+img.src=URL.createObjectURL(file);
+});
+})();
 </script>`;
 const engine = h.indexOf('<script>var Module=void 0');
 if (engine < 0) throw new Error('engine script not found');
@@ -89,7 +116,7 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   icons: [192, 512].map(s => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })),
 }, null, 1));
 
-fs.writeFileSync(path.join(out, 'sw.js'), `const C="julius-ipad-2";
+fs.writeFileSync(path.join(out, 'sw.js'), `const C="julius-ipad-3";
 const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png",
 "https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.4/FileSaver.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.5.0/jszip.min.js"];
