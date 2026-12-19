@@ -62,7 +62,9 @@ for (const [a, b] of [
   ['The selected files are not a valid C3 installation<br><br>Deleting files...', 'Ces fichiers ne sont pas une installation de Caesar III valide<br><br>Suppression...'],
 ]) h = h.split(a).join(b);
 
-swap(':void Module.showFirstScreen();Module.handleFSError(e)', ':void(Module.showFirstScreen(),navigator.standalone&&Module.startGame());Module.handleFSError(e)');
+swap(':void Module.showFirstScreen();Module.handleFSError(e)', ':void(navigator.standalone?Module.startGame():Module.showFirstScreen());Module.handleFSError(e)');
+
+swap('</head>', '<style>.boot div#infoLocation{background:#000;border-color:#000;color:#fff}.boot div#infoLocation::after,.boot #infoLocation h1,.boot #infoLocation .version,.boot #iconBox,.boot #spinner{display:none!important}</style><script>if(navigator.standalone)document.documentElement.classList.add("boot")</script></head>');
 
 // French import buttons, inserted before the compiled engine starts.
 const extra = `<script>
@@ -72,7 +74,8 @@ Object.defineProperty(window.screen,"height",{configurable:true,get:function(){r
 window.addEventListener("orientationchange",function(){setTimeout(function(){window.dispatchEvent(new Event("resize"))},300)});
 var box=document.getElementById("importButtons"),zip=document.getElementById("loadzip");
 function stop(e){e.stopPropagation()}
-window.addFileUploadEventListeners=function(){box.style.display="block"};
+window.addFileUploadEventListeners=function(){document.documentElement.classList.remove("boot");box.style.display="block"};
+var first=Module.showFirstScreen;Module.showFirstScreen=function(){document.documentElement.classList.remove("boot");first()};
 window.removeEventListeners=function(){box.style.display="none";infoElement.removeEventListener("click",clickShowMainWindow,false)};
 Module.createUploadMessage=function(){Module.addFilesMessage="Importez les fichiers de votre Caesar III"};
 document.getElementById("pickZip").addEventListener("click",function(e){stop(e);zip.click()});
@@ -118,7 +121,7 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   icons: [192, 512].map(s => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })),
 }, null, 1));
 
-fs.writeFileSync(path.join(out, 'sw.js'), `const C="julius-ipad-5";
+fs.writeFileSync(path.join(out, 'sw.js'), `const C="julius-ipad-6";
 const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png",
 "https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.4/FileSaver.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.5.0/jszip.min.js"];
